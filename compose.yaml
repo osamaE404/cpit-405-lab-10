@@ -1,0 +1,32 @@
+services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - .:/var/www/html
+    environment:
+      DB_HOST: db
+      DB_NAME: cpit405_labs
+      DB_USER: cpit405
+      DB_PASSWORD: local-labs-password
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_ROOT_PASSWORD: local-root-password
+      MARIADB_DATABASE: cpit405_labs
+      MARIADB_USER: cpit405
+      MARIADB_PASSWORD: local-labs-password
+    volumes:
+      - labs-db:/var/lib/mysql
+      - ./Documents/db-install-statements.sql:/docker-entrypoint-initdb.d/01-labs.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+volumes:
+  labs-db:
